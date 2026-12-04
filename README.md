@@ -28,7 +28,7 @@ one-line reason.
 
 | Input | Required | Default | Meaning |
 |---|---|---|---|
-| `version` | yes | none | Release to install, e.g. `0.13.0`. Pin it; there is no "latest". |
+| `version` | yes | none | Release to install, e.g. `0.13.0`. Pin it; there is no `latest` alias. |
 | `sha256` | no | `""` | SHA-256 of the release tarball. Recommended for CI that must not change under you. |
 | `cache` | no | `"true"` | Cache the unpacked release between runs. |
 
