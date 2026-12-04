@@ -1,0 +1,62 @@
+name: "Set up Crush"
+description: "Install a pinned Crush release (crush-run, crush-pkg, crushc) from nixpt/crush-ast, checksum-verified and cached."
+branding:
+  icon: "terminal"
+  color: "purple"
+
+inputs:
+  version:
+    description: "Crush release to install, e.g. 0.13.0 (no default: pin it)."
+    required: true
+  sha256:
+    description: "Optional SHA-256 of the release tarball. When set, the download must match it as well as the release's SHA256SUMS."
+    required: false
+    default: ""
+  cache:
+    description: "Cache the unpacked release between runs."
+    required: false
+    default: "true"
+
+outputs:
+  version:
+    description: "The installed Crush version."
+    value: ${{ steps.install.outputs.version }}
+  bin-dir:
+    description: "Directory holding crush-run, crush-pkg and the other binaries (also added to PATH)."
+    value: ${{ steps.install.outputs.bin-dir }}
+  cache-hit:
+    description: "Whether the release came from the cache."
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Restore cached Crush
+      id: cache
+      if: inputs.cache == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.tool_cache }}/crush/${{ inputs.version }}
+        key: setup-crush-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.sha256 }}
+
+    - name: Install Crush
+      id: install
+      shell: bash
+      env:
+        CRUSH_VERSION: ${{ inputs.version }}
+        CRUSH_SHA256: ${{ inputs.sha256 }}
+        CRUSH_ROOT: ${{ runner.tool_cache }}/crush
+      run: |
+        bin="$("$GITHUB_ACTION_PATH/install.sh" "$CRUSH_VERSION" "$CRUSH_ROOT" "$CRUSH_SHA256" | tail -n 1)"
+        echo "$bin" >> "$GITHUB_PATH"
+        echo "bin-dir=$bin" >> "$GITHUB_OUTPUT"
+        echo "version=${CRUSH_VERSION#v}" >> "$GITHUB_OUTPUT"
+
+    - name: Check Crush runs
+      shell: bash
+      run: |
+        dir="$(mktemp -d)"
+        printf 'fn main() {\n    print("setup-crush ok")\n}\n' > "$dir/ok.crush"
+        crush-run run "$dir/ok.crush"
+        crush-pkg --help > /dev/null
+        cat "${{ steps.install.outputs.bin-dir }}/../BUILD-INFO" 2>/dev/null || true

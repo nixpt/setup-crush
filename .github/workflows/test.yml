@@ -1,0 +1,85 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CRUSH_VERSION: "0.13.0"
+  CRUSH_SHA256: "8c51e7dcd8415146e48bf6a705e75b6f62e0c65093db9adc6b8d3cc56cf8f745"
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: crush
+        uses: ./
+        with:
+          version: ${{ env.CRUSH_VERSION }}
+          sha256: ${{ env.CRUSH_SHA256 }}
+      - name: Outputs and PATH
+        run: |
+          test "${{ steps.crush.outputs.version }}" = "$CRUSH_VERSION"
+          test -x "${{ steps.crush.outputs.bin-dir }}/crush-run"
+          command -v crush-run crush-pkg crushc
+      - name: Run a program with a grant
+        run: |
+          printf 'fn main() {\n    print(len(fs.list(".")) > 0)\n}\n' > grant.crush
+          test "$(crush-run run --fs grant.crush)" = "true"
+      - name: Refuse a missing grant
+        run: |
+          if crush-run run grant.crush; then echo "ran without --fs" >&2; exit 1; fi
+
+  cached:
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: crush
+        uses: ./
+        with:
+          version: ${{ env.CRUSH_VERSION }}
+          sha256: ${{ env.CRUSH_SHA256 }}
+      - name: Second run comes from the cache
+        run: test "${{ steps.crush.outputs.cache-hit }}" = "true"
+
+  refuses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: badpin
+        continue-on-error: true
+        uses: ./
+        with:
+          version: ${{ env.CRUSH_VERSION }}
+          sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+          cache: "false"
+      - id: badversion
+        continue-on-error: true
+        uses: ./
+        with:
+          version: "0.13"
+          cache: "false"
+      - id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          version: "9.9.9"
+          cache: "false"
+      - name: All three must have failed
+        run: |
+          test "${{ steps.badpin.outcome }}" = "failure"
+          test "${{ steps.badversion.outcome }}" = "failure"
+          test "${{ steps.missing.outcome }}" = "failure"
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck install.sh
