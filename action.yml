@@ -6,7 +6,7 @@ branding:
 
 inputs:
   version:
-    description: "Crush release to install, e.g. 0.13.0 (no default: pin it)."
+    description: "Crush release to install, e.g. 0.16.0 (no default: pin it)."
     required: true
   sha256:
     description: "Optional SHA-256 of the release tarball. When set, the download must match it as well as the release's SHA256SUMS."
