@@ -7,7 +7,7 @@ source build.
 ```yaml
 - uses: nixpt/setup-crush@v1
   with:
-    version: "0.13.0"
+    version: "0.16.0"
 - run: crush-run run --fs tools/check.crush
 - run: cd tests && crush-pkg run
 ```
@@ -28,7 +28,7 @@ one-line reason.
 
 | Input | Required | Default | Meaning |
 |---|---|---|---|
-| `version` | yes | none | Release to install, e.g. `0.13.0`. Pin it; there is no `latest` alias. |
+| `version` | yes | none | Release to install, e.g. `0.16.0`. Pin it; there is no `latest` alias. |
 | `sha256` | no | `""` | SHA-256 of the release tarball. Recommended for CI that must not change under you. |
 | `cache` | no | `"true"` | Cache the unpacked release between runs. |
 
