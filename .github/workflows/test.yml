@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 env:
-  CRUSH_VERSION: "0.16.0"
-  CRUSH_SHA256: "ecdd01aa739784ceaa62dd93a06ce34159501b6384b4962e89675d5fb5d80a1a"
+  CRUSH_VERSION: "0.17.0"
+  CRUSH_SHA256: "4ee5797d703c221f395e42c4350f51ee1d96499369cfcd234b9dcb556401a0cf"
 
 jobs:
   install:

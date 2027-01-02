@@ -18,7 +18,7 @@ BASE="${CRUSH_RELEASE_BASE:-https://github.com/$REPO/releases/download}"
 
 VERSION="${VERSION#v}"
 if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-    echo "setup-crush: version must look like 0.16.0, got '$VERSION'" >&2
+    echo "setup-crush: version must look like 0.17.0, got '$VERSION'" >&2
     exit 2
 fi
 

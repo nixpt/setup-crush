@@ -7,7 +7,7 @@ source build.
 ```yaml
 - uses: nixpt/setup-crush@v1
   with:
-    version: "0.16.0"
+    version: "0.17.0"
 - run: crush-run run --fs tools/check.crush
 - run: cd tests && crush-pkg run
 ```
@@ -28,7 +28,7 @@ one-line reason.
 
 | Input | Required | Default | Meaning |
 |---|---|---|---|
-| `version` | yes | none | Release to install, e.g. `0.16.0`. Pin it; there is no `latest` alias. |
+| `version` | yes | none | Release to install, e.g. `0.17.0`. Pin it; there is no `latest` alias. |
 | `sha256` | no | `""` | SHA-256 of the release tarball. Recommended for CI that must not change under you. |
 | `cache` | no | `"true"` | Cache the unpacked release between runs. |
 
@@ -39,6 +39,12 @@ one-line reason.
 | `version` | The installed version. |
 | `bin-dir` | Directory holding the binaries (already on `PATH`). |
 | `cache-hit` | `true` when the release came from the cache. |
+
+## Which versions have binaries
+
+Only minor releases (`vX.Y.0`, such as `v0.17.0`) publish the Linux tarball and `SHA256SUMS`.
+The patch tags between them (`v0.17.1`, `v0.17.2`, ...) are version bumps on `main` with no
+release assets, so pinning one fails with `no release asset`. Pin the latest `X.Y.0`.
 
 ## Platforms
 
